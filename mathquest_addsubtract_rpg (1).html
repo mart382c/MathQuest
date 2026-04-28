@@ -1,0 +1,402 @@
+
+<h2 class="sr-only">MathQuest — matematisk eventyrspil til 4. klasse med addition og subtraktion</h2>
+<style>
+*{box-sizing:border-box}
+#gr{background:#11071f;border-radius:12px;overflow:hidden;font-family:'Courier New',Courier,monospace;color:#e8d5b0;width:100%}
+.scr{display:none;width:100%;min-height:550px;flex-direction:column;align-items:center;justify-content:center;padding:22px;gap:14px;text-align:center}
+.scr.on{display:flex}
+.bw{background:#221040;border-radius:4px;overflow:hidden;height:13px;width:100%}
+.bf{height:100%;transition:width .4s;border-radius:4px}
+.btn{background:#28145a;color:#e8d5b0;border:2px solid #5838a8;padding:9px 20px;font-family:'Courier New',Courier,monospace;font-size:13px;cursor:pointer;border-radius:4px;letter-spacing:1px;transition:all .15s}
+.btn:hover{background:#3e20a0;border-color:#8060d8}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+.gold{color:#f0c040}
+.hpc{color:#40d860}
+.redc{color:#e05050}
+.panel{background:#1c0c38;border:1px solid #382058;border-radius:8px;padding:14px 16px;width:100%;max-width:520px}
+.mbox{background:#0c0620;border:2px solid #5838a8;border-radius:8px;padding:18px;width:100%;max-width:520px}
+input.mi{background:#180535;border:2px solid #5838a8;color:#f0e8c0;font-family:'Courier New',Courier,monospace;font-size:26px;text-align:center;width:108px;padding:7px;border-radius:4px}
+input.mi:focus{outline:none;border-color:#9868ff}
+</style>
+<div id="gr">
+
+<!-- TITLE -->
+<div id="s0" class="scr on">
+  <div style="font-size:36px;font-weight:900;color:#f0c040;letter-spacing:6px;margin-bottom:0">MATHQUEST</div>
+  <div style="font-size:11px;color:#5a4878;letter-spacing:2px">MATEMATISK EVENTYR · 4. KLASSE</div>
+  <svg viewBox="0 0 320 130" width="300" height="120">
+    <rect x="18" y="52" width="28" height="50" fill="#3858c8" rx="3"/>
+    <circle cx="32" cy="40" r="14" fill="#f0c080"/>
+    <polygon points="32,16 12,40 52,40" fill="#7838b8"/>
+    <rect x="46" y="64" width="15" height="5" fill="#c0c0d8" rx="2"/>
+    <rect x="14" y="102" width="36" height="6" fill="#2848a0" rx="2"/>
+    <text x="155" y="82" text-anchor="middle" fill="#f0c040" font-family="monospace" font-size="22" font-weight="bold">VS</text>
+    <ellipse cx="248" cy="55" rx="24" ry="21" fill="#48b040"/>
+    <ellipse cx="248" cy="55" rx="16" ry="14" fill="#60d060"/>
+    <rect x="230" y="68" width="36" height="44" fill="#48b040" rx="4"/>
+    <circle cx="239" cy="48" r="5" fill="#ff2020"/>
+    <circle cx="257" cy="48" r="5" fill="#ff2020"/>
+    <rect x="222" y="78" width="12" height="5" fill="#38903a" rx="2"/>
+    <rect x="274" y="78" width="12" height="5" fill="#38903a" rx="2"/>
+    <text x="85" y="48" fill="#9868e8" font-family="monospace" font-size="18" opacity=".7">+</text>
+    <text x="110" y="95" fill="#9868e8" font-family="monospace" font-size="15" opacity=".6">−</text>
+    <text x="120" y="55" fill="#9868e8" font-family="monospace" font-size="12" opacity=".5">=</text>
+    <text x="192" y="38" fill="#f0c040" font-family="monospace" font-size="13" opacity=".6">*</text>
+    <text x="295" y="100" fill="#f0c040" font-family="monospace" font-size="10" opacity=".5">*</text>
+    <text x="20" y="115" fill="#f0c040" font-family="monospace" font-size="10" opacity=".4">*</text>
+  </svg>
+  <div style="font-size:12px;color:#584870;max-width:340px;line-height:1.9">
+    Løs regneopgaver for at bekæmpe monstre<br>
+    Tjen guld og køb opgraderinger til din helt!
+  </div>
+  <button class="btn" style="padding:13px 38px;font-size:15px;margin-top:4px" onclick="startGame()">BEGYND EVENTYRET</button>
+  <div style="font-size:10px;color:#3a2860">Svar = skade · Addition &amp; subtraktion</div>
+</div>
+
+<!-- EXPLORE -->
+<div id="s1" class="scr" style="gap:12px">
+  <div>
+    <div style="font-size:18px;font-weight:bold;color:#f0c040;letter-spacing:2px">EVENTYRERNES DAL</div>
+    <div id="e-prog" style="font-size:11px;color:#584870;margin-top:3px"></div>
+  </div>
+  <div class="panel">
+    <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:7px">
+      <span>DIN HELT</span>
+      <span class="gold" id="e-gold"></span>
+    </div>
+    <div style="font-size:12px;color:#6858a0;margin-bottom:4px">Livs-point: <span class="hpc" id="e-hp"></span>/<span id="e-mhp"></span></div>
+    <div class="bw"><div class="bf" id="e-hb" style="background:#40d840"></div></div>
+    <div style="font-size:11px;color:#584870;margin-top:7px" id="e-upgr"></div>
+  </div>
+  <div class="panel" style="text-align:left">
+    <div style="font-size:10px;color:#584870;margin-bottom:7px;letter-spacing:1px">DIN VEJ FREMAD:</div>
+    <div id="e-path" style="display:flex;align-items:center;gap:4px;flex-wrap:wrap"></div>
+  </div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">
+    <button class="btn" onclick="startBattle()" style="padding:13px 28px;font-size:14px">KAMP !</button>
+    <button class="btn" onclick="showShop()" style="border-color:#f0c040;color:#f0c040" id="e-shopbtn">BUTIK</button>
+  </div>
+  <div id="e-msg" style="font-size:12px;color:#584870;max-width:400px"></div>
+</div>
+
+<!-- BATTLE -->
+<div id="s2" class="scr" style="gap:12px">
+  <div class="panel" style="text-align:left">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:7px">
+      <div>
+        <span id="b-mn" style="font-size:14px;font-weight:bold;color:#e86050"></span>
+        <span id="b-ml" style="font-size:10px;color:#584870;margin-left:6px"></span>
+      </div>
+      <span style="font-size:12px">HP: <span class="redc" id="b-mh"></span>/<span id="b-mm"></span></span>
+    </div>
+    <div class="bw"><div class="bf" id="b-mb" style="background:#e05050"></div></div>
+    <div id="b-sp" style="text-align:center;margin-top:10px;min-height:80px"></div>
+  </div>
+  <div class="mbox">
+    <div style="font-size:10px;color:#6858a0;margin-bottom:10px;letter-spacing:1px">LØS OPGAVEN — DIT SVAR = DIN SKADE!</div>
+    <div style="display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap">
+      <span id="b-n1" style="font-size:30px;font-weight:bold;color:#a880ff"></span>
+      <span id="b-op" style="font-size:30px;color:#f0c040"></span>
+      <span id="b-n2" style="font-size:30px;font-weight:bold;color:#a880ff"></span>
+      <span style="font-size:30px;color:#584870">=</span>
+      <input id="b-in" class="mi" type="number" placeholder="?" onkeydown="if(event.key==='Enter')chkAns()"/>
+    </div>
+    <div style="margin-top:12px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+      <button class="btn" onclick="chkAns()" style="padding:10px 22px">ANGRIB !</button>
+      <button class="btn" onclick="skipProb()" style="font-size:11px;padding:6px 13px;opacity:.6">Ny opgave (−5 HP)</button>
+    </div>
+  </div>
+  <div class="panel" style="text-align:left;padding:11px 14px">
+    <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:5px">
+      <span>DIN HELT</span><span class="gold" id="b-gd"></span>
+    </div>
+    <div style="font-size:11px;color:#6858a0;margin-bottom:4px">HP: <span class="hpc" id="b-hp"></span>/<span id="b-hm"></span></div>
+    <div class="bw"><div class="bf" id="b-hb" style="background:#40d840"></div></div>
+  </div>
+  <div id="b-log" style="font-size:12px;color:#584870;min-height:16px"></div>
+</div>
+
+<!-- DIDACTIC STOP -->
+<div id="s3" class="scr" style="gap:16px">
+  <div id="d-hdr" style="font-size:12px;letter-spacing:2px;color:#f0c040"></div>
+  <div class="mbox" style="text-align:left;max-width:520px;width:100%">
+    <div style="font-size:10px;color:#6858a0;letter-spacing:1px;margin-bottom:10px">BEREGNING:</div>
+    <div id="d-calc" style="font-size:24px;font-weight:bold;color:#a880ff;text-align:center;margin-bottom:14px"></div>
+    <div id="d-exp" style="font-size:13px;color:#e8d5b0;line-height:1.9"></div>
+  </div>
+  <div id="d-stat" style="font-size:14px;padding:14px;border-radius:8px;width:100%;max-width:520px"></div>
+  <button class="btn" id="d-btn" onclick="didCont()" style="padding:12px 28px"></button>
+</div>
+
+<!-- SHOP -->
+<div id="s4" class="scr" style="gap:12px">
+  <div>
+    <div style="font-size:18px;font-weight:bold;color:#f0c040">MAGISK BUTIK</div>
+    <div style="font-size:12px;color:#6858a0;margin-top:3px">Dit guld: <span class="gold" id="sh-g"></span></div>
+  </div>
+  <div id="sh-it" style="display:grid;gap:9px;width:100%;max-width:520px"></div>
+  <div id="sh-msg" style="font-size:13px;padding:12px;background:#1c0c38;border-radius:6px;width:100%;max-width:520px;display:none;text-align:center"></div>
+  <button class="btn" onclick="showExplore()">TILBAGE TIL EVENTYRET</button>
+</div>
+
+<!-- GAME OVER -->
+<div id="s5" class="scr" style="gap:18px">
+  <div style="font-size:32px;font-weight:900;color:#e05050;letter-spacing:4px">GAME OVER</div>
+  <div style="color:#584870;font-size:13px">Din helt faldt i kamp...</div>
+  <div id="go-st" class="panel" style="font-size:13px;color:#7868a0;line-height:2.1;text-align:left;max-width:300px"></div>
+  <button class="btn" onclick="restartGame()" style="padding:12px 30px">PRØV IGEN</button>
+</div>
+
+<!-- WIN -->
+<div id="s6" class="scr" style="gap:16px">
+  <div style="font-size:32px;font-weight:900;color:#f0c040;letter-spacing:3px">SEJR!</div>
+  <div style="color:#a880ff;font-size:14px">Du besejrede alle monstre i Eventyrernes Dal!</div>
+  <svg viewBox="0 0 180 130" width="160" height="115">
+    <polygon points="90,18 70,58 38,58 64,78 54,115 90,94 126,115 116,78 142,58 110,58" fill="#f0c040" opacity=".9"/>
+    <polygon points="90,28 74,58 48,58 68,74 60,108 90,90 120,108 112,74 132,58 106,58" fill="#fce070"/>
+    <circle cx="90" cy="65" r="20" fill="#f0c040"/>
+    <text x="90" y="72" text-anchor="middle" fill="#806000" font-family="monospace" font-size="17" font-weight="bold">1</text>
+    <text x="32" y="48" fill="#f0c040" font-family="monospace" font-size="18">*</text>
+    <text x="142" y="34" fill="#f0c040" font-family="monospace" font-size="22">*</text>
+    <text x="148" y="90" fill="#f0c040" font-family="monospace" font-size="12">*</text>
+    <text x="22" y="88" fill="#f0c040" font-family="monospace" font-size="14">*</text>
+  </svg>
+  <div id="win-st" class="panel" style="font-size:13px;color:#7868a0;line-height:2.1;text-align:left;max-width:360px"></div>
+  <button class="btn" onclick="restartGame()" style="padding:12px 30px">SPIL IGEN</button>
+</div>
+
+</div>
+<script>
+let G={};
+const MN=[
+  {name:'Grøn Goblin',hp:80,atk:12,gold:18,lv:'Nem',c:'#40a040'},
+  {name:'Goblin-kriger',hp:110,atk:16,gold:22,lv:'Nem',c:'#309030'},
+  {name:'Blå Trold',hp:160,atk:20,gold:30,lv:'Medium',c:'#4050b8'},
+  {name:'Sten-Trold',hp:200,atk:24,gold:38,lv:'Medium',c:'#706858'},
+  {name:'Ilddragen',hp:290,atk:30,gold:60,lv:'BOSS',c:'#c02818'},
+];
+const SI=[
+  {id:'potion',nm:'Helsedrik',ds:'Gendanner 40 livs-point',cost:20,tag:'HP+',col:'#48c838',once:false},
+  {id:'sword',nm:'Sværd-opgradering',ds:'Dit svar giver +15 ekstra skade',cost:35,tag:'ATK',col:'#f0c040',once:true},
+  {id:'shield',nm:'Magisk Skjold',ds:'Fjendeskade reduceres med 8',cost:30,tag:'DEF',col:'#6080d0',once:true},
+];
+
+function iG(){G={hp:100,mhp:100,gold:0,atk:0,def:0,md:0,monster:null,prob:null,did:null,ca:0,wa:0,tg:0,upg:{sword:false,shield:false}};}
+function show(n){for(let i=0;i<=6;i++)document.getElementById('s'+i).classList.remove('on');document.getElementById('s'+n).classList.add('on');}
+function startGame(){iG();showExplore();}
+function restartGame(){iG();show(0);}
+
+function showExplore(){
+  show(1);
+  document.getElementById('e-gold').textContent=G.gold+' guld';
+  document.getElementById('e-hp').textContent=G.hp;
+  document.getElementById('e-mhp').textContent=G.mhp;
+  const p=Math.round((G.hp/G.mhp)*100);
+  const hb=document.getElementById('e-hb');
+  hb.style.width=p+'%';hb.style.background=p<30?'#e03030':'#40d840';
+  document.getElementById('e-prog').textContent='Monstre besejret: '+G.md+' / '+MN.length;
+  const up=[];if(G.upg.sword)up.push('Sværd ✓');if(G.upg.shield)up.push('Skjold ✓');
+  document.getElementById('e-upgr').textContent=up.length?'Opgraderinger: '+up.join(', '):'';
+  document.getElementById('e-shopbtn').textContent='BUTIK ('+G.gold+' guld)';
+  const path=document.getElementById('e-path');path.innerHTML='';
+  MN.forEach((m,i)=>{
+    const done=i<G.md,cur=i===G.md;
+    const d=document.createElement('div');
+    d.style.cssText='background:'+(done?'#162816':cur?m.c+'22':'#160828')+';border:1px solid '+(done?'#285028':cur?m.c:'#281848')+';border-radius:4px;padding:4px 8px;font-size:10px;color:'+(done?'#58c058':cur?'#fff':'#382858');
+    d.textContent=(done?'✓ ':cur?'► ':'')+m.name;path.appendChild(d);
+    if(i<MN.length-1){const a=document.createElement('span');a.textContent='→';a.style.color='#281848';path.appendChild(a);}
+  });
+  const msg=document.getElementById('e-msg');
+  if(G.md===0)msg.textContent='Eventyret starter! Find monstre og løs regneopgaver.';
+  else if(G.md<MN.length)msg.textContent='Næste fjende: '+MN[G.md].name+' ('+MN[G.md].lv+')';
+  else msg.textContent='Alle monstre besejret — du er en helt!';
+}
+
+function mkProb(){
+  const add=Math.random()>.38;
+  let a,b;
+  if(add){a=15+Math.floor(Math.random()*44);b=14+Math.floor(Math.random()*44);return{a,b,op:'+',ans:a+b};}
+  else{a=38+Math.floor(Math.random()*42);b=10+Math.floor(Math.random()*28);if(a-b<8)a=b+10+Math.floor(Math.random()*15);return{a,b,op:'−',ans:a-b};}
+}
+
+function mSprite(m){
+  if(m.lv==='BOSS')return`<svg viewBox="0 0 220 105" width="200" height="95"><ellipse cx="110" cy="72" rx="56" ry="28" fill="${m.c}"/><polygon points="110,16 90,54 130,54" fill="${m.c}"/><circle cx="110" cy="30" r="22" fill="${m.c}"/><ellipse cx="110" cy="30" rx="16" ry="13" fill="#e03828"/><circle cx="100" cy="25" r="5" fill="#ff1010"/><circle cx="120" cy="25" r="5" fill="#ff1010"/><polygon points="72,50 48,26 80,56" fill="${m.c}" opacity=".9"/><polygon points="148,50 172,26 140,56" fill="${m.c}" opacity=".9"/><text x="110" y="38" text-anchor="middle" fill="white" font-family="monospace" font-size="8">BOSS</text></svg>`;
+  if(m.c.includes('40a')||m.c.includes('309'))return`<svg viewBox="0 0 130 115" width="100" height="90"><ellipse cx="65" cy="50" rx="25" ry="22" fill="${m.c}"/><ellipse cx="65" cy="50" rx="17" ry="15" fill="#60d060"/><circle cx="56" cy="44" r="5" fill="#ff2020"/><circle cx="74" cy="44" r="5" fill="#ff2020"/><rect x="44" y="65" width="42" height="44" fill="${m.c}" rx="4"/><rect x="34" y="73" width="13" height="5" fill="${m.c}" rx="2"/><rect x="83" y="73" width="13" height="5" fill="${m.c}" rx="2"/></svg>`;
+  return`<svg viewBox="0 0 155 115" width="122" height="95"><ellipse cx="76" cy="46" rx="31" ry="27" fill="${m.c}"/><ellipse cx="76" cy="46" rx="22" ry="19" fill="#909090"/><circle cx="65" cy="40" r="6" fill="#ff2020"/><circle cx="87" cy="40" r="6" fill="#ff2020"/><rect x="46" y="65" width="60" height="46" fill="${m.c}" rx="4"/><rect x="30" y="75" width="18" height="7" fill="${m.c}" rx="3"/><rect x="107" y="75" width="18" height="7" fill="${m.c}" rx="3"/></svg>`;
+}
+
+function startBattle(){
+  if(G.md>=MN.length){showWin();return;}
+  const m=MN[G.md];G.monster={...m,chp:m.hp};G.prob=mkProb();
+  show(2);updBat();
+  document.getElementById('b-log').textContent=m.name+' angriber! Løs opgaven — dit svar bestemmer skaden!';
+  document.getElementById('b-in').value='';
+  setTimeout(()=>document.getElementById('b-in').focus(),100);
+}
+
+function updBat(){
+  const m=G.monster;
+  document.getElementById('b-mn').textContent=m.name;
+  document.getElementById('b-ml').textContent='['+m.lv+']';
+  document.getElementById('b-mh').textContent=Math.max(0,m.chp);
+  document.getElementById('b-mm').textContent=m.hp;
+  document.getElementById('b-mb').style.width=Math.round((Math.max(0,m.chp)/m.hp)*100)+'%';
+  document.getElementById('b-sp').innerHTML=mSprite(m);
+  document.getElementById('b-hp').textContent=G.hp;
+  document.getElementById('b-hm').textContent=G.mhp;
+  document.getElementById('b-gd').textContent=G.gold+' guld';
+  const pp=Math.round((G.hp/G.mhp)*100);
+  const hb=document.getElementById('b-hb');hb.style.width=pp+'%';hb.style.background=pp<30?'#e03030':'#40d840';
+  const p=G.prob;
+  document.getElementById('b-n1').textContent=p.a;
+  document.getElementById('b-op').textContent=p.op;
+  document.getElementById('b-n2').textContent=p.b;
+}
+
+function chkAns(){
+  const v=parseInt(document.getElementById('b-in').value);
+  if(isNaN(v)){document.getElementById('b-log').textContent='Skriv et tal i feltet!';return;}
+  const p=G.prob;
+  if(v===p.ans){
+    G.ca++;
+    const dmg=p.ans+G.atk;
+    G.monster.chp-=dmg;
+    const dead=G.monster.chp<=0;
+    G.did={type:'ok',a:p.a,b:p.b,op:p.op,ans:p.ans,bonus:G.atk,dmg,
+      mhp:Math.max(0,G.monster.chp),mmhp:G.monster.hp,mn:G.monster.name,dead,
+      gold:G.monster.gold,goldBefore:G.gold};
+  } else {
+    G.wa++;
+    const dmg=Math.max(1,G.monster.atk-G.def);
+    const hpBefore=G.hp;
+    G.hp=Math.max(0,G.hp-dmg);
+    G.did={type:'bad',a:p.a,b:p.b,op:p.op,ans:p.ans,pans:v,dmg,
+      hpBefore,php:G.hp,dead:G.hp<=0};
+  }
+  showDid();
+}
+
+function skipProb(){
+  G.hp=Math.max(0,G.hp-5);
+  if(G.hp<=0){showGO();return;}
+  G.prob=mkProb();updBat();
+  document.getElementById('b-in').value='';
+  document.getElementById('b-log').textContent='Ny opgave − du mistede 5 livs-point.';
+  document.getElementById('b-in').focus();
+}
+
+function showDid(){
+  show(3);const d=G.did;
+  const hdr=document.getElementById('d-hdr');
+  const calc=document.getElementById('d-calc');
+  const exp=document.getElementById('d-exp');
+  const stat=document.getElementById('d-stat');
+  const btn=document.getElementById('d-btn');
+  if(d.type==='ok'){
+    hdr.textContent='KORREKT SVAR!';hdr.style.color='#40d860';
+    calc.innerHTML=d.a+' '+d.op+' '+d.b+' = <span style="color:#40d860">'+d.ans+'</span>';
+    let ex='';
+    const t=Math.floor(d.b/10)*10,e=d.b%10;
+    if(d.op==='+'){
+      ex='<div>Du lagde <strong style="color:#a880ff">'+d.a+'</strong> og <strong style="color:#a880ff">'+d.b+'</strong> <strong>sammen</strong> <span style="color:#584870">(addition)</span></div>';
+      if(t>0&&e>0)ex+='<div style="color:#584870;font-size:12px;margin-top:5px">Trin: '+d.a+' + '+t+' = '+(d.a+t)+' &nbsp;→&nbsp; +'+ e +' = <strong style="color:#40d860">'+d.ans+'</strong></div>';
+    } else {
+      ex='<div>Du trak <strong style="color:#a880ff">'+d.b+'</strong> fra <strong style="color:#a880ff">'+d.a+'</strong> <span style="color:#584870">(subtraktion)</span></div>';
+      if(t>0&&e>0)ex+='<div style="color:#584870;font-size:12px;margin-top:5px">Trin: '+d.a+' − '+t+' = '+(d.a-t)+' &nbsp;→&nbsp; −'+e+' = <strong style="color:#40d860">'+d.ans+'</strong></div>';
+    }
+    if(d.bonus>0)ex+='<div style="color:#f0c040;font-size:12px;margin-top:4px">Sværd-bonus: +'+d.bonus+' ekstra skade</div>';
+    exp.innerHTML=ex;
+    if(d.dead){
+      stat.style.cssText='font-size:14px;padding:14px;border-radius:8px;background:#0c2210;border:1px solid #388038;text-align:center';
+      stat.innerHTML='<span style="color:#60d860;font-size:16px">Monsteret er besejret!</span><br>'
+        +'<span style="color:#6858a0;font-size:13px">Du vandt guld: '+d.goldBefore+' <span style="color:#f0c040">+ '+d.gold+' = '+(d.goldBefore+d.gold)+'</span> guld</span>';
+      btn.textContent='HENT GULDET!';
+    } else {
+      stat.style.cssText='font-size:14px;padding:14px;border-radius:8px;background:#0c1e10;border:1px solid #306030;text-align:center';
+      stat.innerHTML='<span style="color:#60d860">'+d.mn+' mistede <strong>'+d.dmg+'</strong> livs-point!</span><br><span style="color:#6858a0;font-size:13px">Tilbage: '+d.mhp+' / '+d.mmhp+' HP</span>';
+      btn.textContent='FORTSÆT KAMPEN';
+    }
+  } else {
+    hdr.textContent='STOP OG TÆNK!';hdr.style.color='#e05050';
+    calc.innerHTML='<span style="color:#e05050;font-size:20px">Dit svar: '+d.pans+'</span><br><span style="color:#40d860">'+d.a+' '+d.op+' '+d.b+' = '+d.ans+'</span>';
+    let ex='';
+    const t=Math.floor(d.b/10)*10,e=d.b%10;
+    if(d.op==='+'){
+      ex='<div>Husk at lægge <strong style="color:#a880ff">'+d.a+'</strong> og <strong style="color:#a880ff">'+d.b+'</strong> <strong>sammen</strong></div>';
+      if(t>0&&e>0)ex+='<div style="color:#584870;font-size:12px;margin-top:5px">Hjælp: '+d.a+' + '+t+' = '+(d.a+t)+' &nbsp;→&nbsp; +'+e+' = <strong style="color:#40d860">'+d.ans+'</strong></div>';
+    } else {
+      ex='<div>Husk at trække <strong style="color:#a880ff">'+d.b+'</strong> fra <strong style="color:#a880ff">'+d.a+'</strong></div>';
+      if(t>0&&e>0)ex+='<div style="color:#584870;font-size:12px;margin-top:5px">Hjælp: '+d.a+' − '+t+' = '+(d.a-t)+' &nbsp;→&nbsp; −'+e+' = <strong style="color:#40d860">'+d.ans+'</strong></div>';
+    }
+    exp.innerHTML=ex;
+    stat.style.cssText='font-size:14px;padding:14px;border-radius:8px;background:#280c0c;border:1px solid #983030;text-align:center';
+    stat.innerHTML='<span style="color:#e08080">Monsteret angreb dig!</span><br>'
+      +'<span style="color:#6858a0;font-size:13px">'+d.hpBefore+' − '+d.dmg+' = <strong class="redc">'+d.php+' HP</strong> tilbage</span>';
+    btn.textContent=d.dead?'SE RESULTAT':'PRØV EN NY OPGAVE';
+  }
+}
+
+function didCont(){
+  const d=G.did;
+  if(d.type==='ok'&&d.dead){
+    G.gold+=d.gold;G.tg+=d.gold;G.md++;
+    if(G.md>=MN.length)showWin();else showExplore();
+  } else if(d.type==='ok'){
+    G.prob=mkProb();updBat();
+    document.getElementById('b-in').value='';
+    document.getElementById('b-log').textContent='Godt klaret! Fortsæt kampen!';
+    show(2);setTimeout(()=>document.getElementById('b-in').focus(),100);
+  } else {
+    if(d.dead)showGO();
+    else{G.prob=mkProb();updBat();document.getElementById('b-in').value='';
+    document.getElementById('b-log').textContent='Du kan klare det! Prøv denne opgave.';
+    show(2);setTimeout(()=>document.getElementById('b-in').focus(),100);}
+  }
+}
+
+function showShop(){
+  show(4);
+  document.getElementById('sh-g').textContent=G.gold;
+  document.getElementById('sh-msg').style.display='none';
+  const cont=document.getElementById('sh-it');cont.innerHTML='';
+  SI.forEach(item=>{
+    const owned=(item.id==='sword'&&G.upg.sword)||(item.id==='shield'&&G.upg.shield);
+    const afford=G.gold>=item.cost,dis=!afford||owned;
+    const d=document.createElement('div');
+    d.style.cssText='background:#1c0c38;border:1px solid '+(dis?'#281848':'#4830a0')+';border-radius:7px;padding:11px 13px;display:flex;align-items:center;gap:11px;opacity:'+(dis?.45:1);
+    d.innerHTML='<div style="background:#281858;border-radius:4px;padding:6px 9px;font-size:10px;font-weight:bold;color:'+item.col+';min-width:36px;text-align:center">'+item.tag+'</div>'
+      +'<div style="flex:1;text-align:left"><div style="font-size:12px;font-weight:bold;color:#e8d5b0">'+item.nm+'</div>'
+      +'<div style="font-size:11px;color:#584870;margin-top:2px">'+item.ds+'</div>'
+      +(owned?'<div style="font-size:10px;color:#48c038;margin-top:2px">KØBT</div>':'')+'</div>'
+      +'<div style="text-align:right"><div style="color:#f0c040;font-size:12px;margin-bottom:5px">'+item.cost+' G</div>'
+      +(!owned?'<button class="btn" onclick="buyIt(\''+item.id+'\')" '+(dis?'disabled':'')+' style="padding:5px 11px;font-size:11px;border-color:'+item.col+';color:'+item.col+'">KØB</button>':'')+'</div>';
+    cont.appendChild(d);
+  });
+}
+
+function buyIt(id){
+  const item=SI.find(i=>i.id===id);
+  if(!item||G.gold<item.cost)return;
+  const before=G.gold;G.gold-=item.cost;
+  let eff='';
+  if(id==='potion'){const h=40;G.hp=Math.min(G.mhp,G.hp+h);eff='+'+h+' livs-point gendannet';}
+  else if(id==='sword'){G.atk+=15;G.upg.sword=true;eff='+15 sværd-bonus pr. angreb';}
+  else if(id==='shield'){G.def+=8;G.upg.shield=true;eff='−8 i fjendeskade';}
+  showShop();
+  const msg=document.getElementById('sh-msg');msg.style.display='block';
+  msg.innerHTML='<strong style="color:#f0c040;font-size:15px">'+before+' − '+item.cost+' = '+G.gold+' guld</strong><br><span style="color:#584870;font-size:12px">'+eff+'</span>';
+}
+
+function showGO(){
+  show(5);
+  document.getElementById('go-st').innerHTML='Monstre besejret: '+G.md+' / '+MN.length+'<br>Korrekte svar: '+G.ca+'<br>Forkerte svar: '+G.wa+'<br>Guld tjent: '+G.tg;
+}
+
+function showWin(){
+  show(6);
+  const tot=G.ca+G.wa,pct=tot>0?Math.round((G.ca/tot)*100):100;
+  document.getElementById('win-st').innerHTML='Alle '+MN.length+' monstre besejret!<br>Korrekte svar: '+G.ca+'<br>Forkerte svar: '+G.wa+'<br>Præcision: '+pct+'%<br>Guld samlet: '+G.gold;
+}
+
+iG();
+</script>
